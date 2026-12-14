@@ -15,8 +15,10 @@ export default function ProjectStatus({ status, entries }) {
   const done = phases
     .map((p) => ({ phase: p.phase, items: p.items.filter((t) => t.done) }))
     .filter((p) => p.items.length);
-  const next = tasks.filter((t) => !t.done).slice(0, 3);
+  // With every task done, the next thing is the milestone itself.
+  const open = tasks.filter((t) => !t.done).slice(0, 3);
   const current = milestones[status.milestone - 1];
+  const next = open.length ? open : [{ title: `${current.milestone}: ${current.title}`, to: current.from }];
 
   return (
     <section className={styles.panel}>
@@ -62,8 +64,8 @@ export default function ProjectStatus({ status, entries }) {
       <div className={styles.columns}>
         <div>
           <h4>Done</h4>
-          {done.map((p) => (
-            <div key={p.phase} className={styles.group}>
+          {done.map((p, i) => (
+            <div key={i} className={styles.group}>
               <span className={styles.groupName}>{p.phase}</span>
               <ul className={styles.pills}>
                 {p.items.map((t) => (
