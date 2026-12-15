@@ -2,13 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 
-export default function Slides({ dir, count, pdf, title }) {
+// `videos` lists the slide numbers that are a video: NN.mp4 plays there, with NN.webp as its poster.
+export default function Slides({ dir, count, pdf, title, videos = [] }) {
   const base = useBaseUrl(dir);
   const pdfUrl = useBaseUrl(pdf);
   const stageRef = useRef(null);
   const [index, setIndex] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const slides = Array.from({ length: count }, (_, i) => String(i + 1).padStart(2, '0'));
+
+  const isVideo = videos.includes(index + 1);
+  const label = `${title}, slide ${index + 1} of ${count}`;
 
   const goTo = (i) => setIndex(Math.min(Math.max(i, 0), count - 1));
 
@@ -31,6 +35,8 @@ export default function Slides({ dir, count, pdf, title }) {
   };
 
   const onKeyDown = (e) => {
+    // Space and Enter play or pause a focused video instead of changing slide.
+    if (e.target.tagName === 'VIDEO' && (e.key === ' ' || e.key === 'Enter')) return;
     const keys = {
       ArrowRight: index + 1,
       ArrowDown: index + 1,
@@ -70,12 +76,28 @@ export default function Slides({ dir, count, pdf, title }) {
         onKeyDown={onKeyDown}
         onClick={onStageClick}
       >
-        <img
-          className={styles.slide}
-          src={`${base}/${slides[index]}.webp`}
-          alt={`${title}, slide ${index + 1} of ${count}`}
-          draggable={false}
-        />
+        {isVideo ? (
+          <video
+            key={index}
+            className={styles.slide}
+            src={`${base}/${slides[index]}.mp4`}
+            poster={`${base}/${slides[index]}.webp`}
+            aria-label={label}
+            onClick={(e) => e.stopPropagation()}
+            controls
+            controlsList="nofullscreen"
+            autoPlay={typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+            muted
+            playsInline
+          />
+        ) : (
+          <img
+            className={styles.slide}
+            src={`${base}/${slides[index]}.webp`}
+            alt={label}
+            draggable={false}
+          />
+        )}
         <button
           type="button"
           className={`${styles.nav} ${styles.prev}`}
