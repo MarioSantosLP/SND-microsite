@@ -1,10 +1,11 @@
 import React from 'react';
 import Link from '@docusaurus/Link';
 import { Flag as IconFlag, MessagesSquare as IconMeetings, CalendarDays as IconCalendar, ArrowRight as IconArrow } from 'lucide-react';
+import { status } from '@site/src/data/calendar';
 import styles from './styles.module.css';
 
-// Move `current` forward as the project progresses.
-const current = 2;
+// Current milestone comes from the project calendar (src/data/calendar.js).
+const current = status.milestone;
 const milestones = [1, 2, 3, 4];
 
 const sections = [
